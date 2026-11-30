@@ -1,85 +1,97 @@
-// SENJA TERAKHIR — tuning, world constants, items, recipes and enemy stats.
-// One file, one job: every number the game balances on lives here so the
-// other files read names, not magic numbers.
+// SENJA TERAKHIR — konfigurasi & tuning game (ditulis dari nol untuk entry v2).
+// Semua angka gameplay, resep craft, dan jenis musuh tinggal di sini.
 
 export const VIEW = { width: 1280, height: 720 };
 export const WORLD = { width: 2400, height: 1800 };
-export const CAMP = { x: 1200, y: 900, radius: 260 };
+export const DAY_LENGTH = 150; // detik per hari dalam game
+export const TOTAL_DAYS = 3; // menang saat fajar hari ke-4
+export const CAMP = { x: 1200, y: 900 }; // pusat perkemahan awal
 
-// One full day: 75 s siang, 12 s senja, 60 s malam, 13 s fajar = 160 s.
-// Bertahan 3 hari 3 malam = 480 s permainan untuk menang.
-export const DAY_SECONDS = 160;
-export const PHASES = [
-  { name: 'Siang', from: 0.0, to: 0.47, light: 1.0 },
-  { name: 'Senja', from: 0.47, to: 0.55, light: 0.55 },
-  { name: 'Malam', from: 0.55, to: 0.92, light: 0.12 },
-  { name: 'Fajar', from: 0.92, to: 1.0, light: 0.6 },
-];
-export const DAYS_TO_WIN = 3;
-
-export const PLAYER = {
-  radius: 18,
-  walk: 150,
-  sprint: 225,
-  gatherRange: 100,
-  attackRange: 78,
-  chopSeconds: 0.85,
-  handDamage: 5,
+// ---- sumber daya (8 jenis) ----
+export const RESOURCES = {
+  kayu: { name: 'Kayu', glyph: '🪵', color: '#c98f4e' },
+  batu: { name: 'Batu', glyph: '🪨', color: '#9aa3ad' },
+  buah: { name: 'Buah', glyph: '🫐', color: '#7b8cff' },
+  jamur: { name: 'Jamur', glyph: '🍄', color: '#e26d5a' },
+  daun: { name: 'Daun', glyph: '🍃', color: '#7bc96f' },
+  rotan: { name: 'Rotan', glyph: '🪢', color: '#d8b25c' },
+  bambu: { name: 'Bambu', glyph: '🎋', color: '#8fd07a' },
+  daging: { name: 'Daging', glyph: '🍖', color: '#e08a7a' },
 };
 
-// Item catalogue: id -> { name, icon (drawn glyph), color, food, water, heal, desc }
-export const ITEMS = {
-  kayu: { name: 'Kayu', glyph: '🪵', color: '#8a5a2b', desc: 'Bahan bangunan & api' },
-  batu: { name: 'Batu', glyph: '🪨', color: '#8d8d94', desc: 'Bahan alat & api unggun' },
-  buah: { name: 'Buah Hutan', glyph: '🫐', color: '#c94f6d', food: 18, desc: 'Makan: +18 lapar' },
-  jamur: { name: 'Jamur', glyph: '🍄', color: '#d8cfc0', food: 10, desc: 'Makan: +10 lapar' },
-  daun: { name: 'Daun', glyph: '🍃', color: '#5da24a', desc: 'Bahan alas & obat' },
-  rotan: { name: 'Rotan', glyph: '➰', color: '#b08d4f', desc: 'Tali serat untuk craft' },
-  bambu: { name: 'Bambu', glyph: '🎋', color: '#7fae4c', desc: 'Bahan tombak & wadah' },
-  daging: { name: 'Daging Mentah', glyph: '🥩', color: '#b0503c', desc: 'Masak di api unggun' },
-  dagingPanggang: { name: 'Daging Panggang', glyph: '🍖', color: '#a0622d', food: 38, desc: 'Makan: +38 lapar' },
-  obatHerbal: { name: 'Obat Herbal', glyph: '🌿', color: '#4f9d69', heal: 30, desc: 'Pakai: +30 health' },
-  perban: { name: 'Perban Daun', glyph: '🩹', color: '#cfd6c2', heal: 15, desc: 'Pakai: +15 health' },
-  kapak: { name: 'Kapak Kayu', glyph: '🪓', color: '#9c6b30', tool: true, damage: 12, desc: 'Tebang 2x lebih cepat' },
-  tombak: { name: 'Tombak Bambu', glyph: '🔱', color: '#c8b06a', tool: true, damage: 20, desc: 'Senjata: 20 damage' },
-  obor: { name: 'Obor', glyph: '🔥', color: '#e07830', tool: true, desc: 'Cahaya berjalan di malam' },
-  perisai: { name: 'Perisai Kayu', glyph: '🛡️', color: '#7a5c33', tool: true, desc: 'Menahan 1 serangan' },
-  flask: { name: 'Kantong Air', glyph: '🧴', color: '#4f8fb0', water: 40, desc: 'Minum: +40 haus, di mana saja' },
+// ---- simpul yang bisa dikumpulkan di dunia ----
+export const NODE_DEFS = {
+  pohon: { yields: 'kayu', hits: 4, glyph: '🌳', radius: 26, bonus: { id: 'daun', every: 3 } },
+  batu: { yields: 'batu', hits: 4, glyph: '🪨', radius: 22, bonus: null },
+  semak: { yields: 'buah', hits: 3, glyph: '🫐', radius: 20, bonus: null },
+  jamur: { yields: 'jamur', hits: 2, glyph: '🍄', radius: 16, bonus: null },
+  rotan: { yields: 'rotan', hits: 3, glyph: '🌿', radius: 18, bonus: null },
+  bambu: { yields: 'bambu', hits: 3, glyph: '🎋', radius: 18, bonus: null },
 };
 
-// Craft recipes: 12 of them. cost: {item: count}. build: structure id or null.
+// ---- resep craft (12) ----
 export const RECIPES = [
-  { id: 'kapak', name: 'Kapak Kayu', cost: { kayu: 3, batu: 2 }, desc: 'Tebang 2x cepat · 12 dmg' },
-  { id: 'tombak', name: 'Tombak Bambu', cost: { bambu: 2, batu: 1 }, desc: 'Senjata tajam · 20 dmg' },
-  { id: 'obor', name: 'Obor', cost: { kayu: 1, rotan: 1 }, desc: 'Cahaya berjalan di malam' },
-  { id: 'perisai', name: 'Perisai Kayu', cost: { kayu: 4 }, desc: 'Menahan 1 serangan musuh' },
-  { id: 'flask', name: 'Kantong Air Bambu', cost: { bambu: 1, rotan: 1 }, desc: 'Bawa air sungai, minum di mana saja' },
-  { id: 'obatHerbal', name: 'Obat Herbal', cost: { jamur: 2, daun: 1 }, desc: 'Pakai: +30 health' },
-  { id: 'perban', name: 'Perban Daun', cost: { daun: 2, rotan: 1 }, desc: 'Pakai: +15 health' },
-  { id: 'dagingPanggang', name: 'Daging Panggang', cost: { daging: 1 }, needsFire: true, desc: 'Masak di api unggun · +38 lapar' },
-  { id: 'apiUnggun', name: 'Api Unggun', cost: { kayu: 5, batu: 3 }, build: 'fire', desc: 'Zona aman: cahaya + hangat + masak' },
-  { id: 'pagarDuri', name: 'Pagar Duri', cost: { kayu: 4, rotan: 2 }, build: 'fence', desc: 'Menahan harimau & babi' },
-  { id: 'tempatTidur', name: 'Tempat Tidur Daun', cost: { daun: 6, kayu: 2 }, build: 'bed', desc: 'Istirahat: pulih stamina & health' },
-  { id: 'jerat', name: 'Perangkap Jerat', cost: { rotan: 2, kayu: 1 }, build: 'snare', desc: 'Menangkap babi, panen daging' },
+  { id: 'kapak', name: 'Kapak Batu', glyph: '🪓', cost: { kayu: 3, batu: 2 }, kind: 'tool', desc: 'Tebang 2× cepat, serang +8' },
+  { id: 'tombak', name: 'Tombak Rotan', glyph: '🔱', cost: { kayu: 2, batu: 1, rotan: 1 }, kind: 'tool', desc: 'Serang jarak jauh, dmg 26' },
+  { id: 'obor', name: 'Obor Daun', glyph: '🔥', cost: { kayu: 1, daun: 1 }, kind: 'tool', desc: 'Cahaya malam di tangan' },
+  { id: 'api', name: 'Api Unggun', glyph: '🔥', cost: { kayu: 4, batu: 3 }, kind: 'build', desc: 'Zona aman: hangat + usir harimau' },
+  { id: 'pagar', name: 'Pagar Kayu', glyph: '🪵', cost: { kayu: 4 }, kind: 'build', desc: 'Halangi musuh (40 HP)' },
+  { id: 'bedeng', name: 'Bedeng Bambu', glyph: '⛺', cost: { bambu: 3, daun: 2 }, kind: 'build', desc: 'Klik untuk tidur sampai fajar' },
+  { id: 'perban', name: 'Perban Daun', glyph: '🩹', cost: { daun: 2, rotan: 1 }, kind: 'use', desc: 'Pulihkan 30 HP (tekan E)' },
+  { id: 'sup', name: 'Sup Jamur', glyph: '🍲', cost: { jamur: 2, buah: 1 }, kind: 'use', desc: 'Pulihkan 40 lapar (tekan E)' },
+  { id: 'dinding', name: 'Dinding Bambu', glyph: '🎍', cost: { bambu: 3, rotan: 1 }, kind: 'build', desc: 'Halangi musuh, kokoh (80 HP)' },
+  { id: 'perangkap', name: 'Perangkap Rotan', glyph: '🪤', cost: { kayu: 2, rotan: 2 }, kind: 'build', desc: 'Menangkap babi: +2 daging' },
+  { id: 'tas', name: 'Tas Rotan', glyph: '🎒', cost: { rotan: 3, daun: 2 }, kind: 'tool', desc: 'Tumpukan inventaris jadi 99' },
+  { id: 'panggang', name: 'Daging Panggang', glyph: '🍖', cost: { daging: 1, kayu: 1 }, kind: 'use', desc: '+60 lapar, +10 HP (tekan E)' },
 ];
 
-// Enemy catalogue: 4 ancaman hutan.
-export const ENEMIES = {
-  boar: { name: 'Babi Hutan', hp: 30, damage: 8, speed: 72, radius: 20, color: '#6b4a2f', glyph: '🐗', active: 'day', drops: { daging: 2 }, score: 20 },
-  snake: { name: 'Ular Belang', hp: 10, damage: 6, speed: 95, radius: 12, color: '#3f7a3a', glyph: '🐍', active: 'both', drops: {}, score: 15 },
-  tiger: { name: 'Harimau', hp: 60, damage: 18, speed: 152, radius: 26, color: '#c47b28', glyph: '🐅', active: 'night', drops: {}, score: 60 },
-  spirit: { name: 'Penunggu Hutan', hp: 40, damage: 12, speed: 112, radius: 22, color: '#7a6bb0', glyph: '👻', active: 'night', drops: {}, score: 50 },
+// ---- bangunan yang bisa didirikan ----
+export const BUILDINGS = {
+  api: { name: 'Api Unggun', glyph: '🔥', radius: 26, hp: 9999 },
+  pagar: { name: 'Pagar Kayu', glyph: '🪵', radius: 24, hp: 40 },
+  bedeng: { name: 'Bedeng Bambu', glyph: '⛺', radius: 30, hp: 60 },
+  dinding: { name: 'Dinding Bambu', glyph: '🎍', radius: 24, hp: 80 },
+  perangkap: { name: 'Perangkap Rotan', glyph: '🪤', radius: 20, hp: 20 },
 };
 
-// Resource nodes the player gathers from.
-export const NODES = {
-  tree: { name: 'Pohon Meranti', yields: { kayu: 3, daun: 1 }, hits: 3, color: '#2f6b2a', radius: 26 },
-  rock: { name: 'Batu Sungai', yields: { batu: 3 }, hits: 3, color: '#7d7d84', radius: 22 },
-  berry: { name: 'Semak Buah', yields: { buah: 3 }, hits: 2, color: '#a03a5c', radius: 20 },
-  mushroom: { name: 'Jamur', yields: { jamur: 2 }, hits: 1, color: '#d8cfc0', radius: 14 },
-  vine: { name: 'Rotan', yields: { rotan: 2 }, hits: 2, color: '#8a6d3b', radius: 18 },
-  bamboo: { name: 'Rumpun Bambu', yields: { bambu: 3 }, hits: 3, color: '#6f9e3e', radius: 22 },
+// ---- musuh (4 jenis) ----
+export const FOES = {
+  boar: { name: 'Babi Hutan', glyph: '🐗', hp: 30, dmg: 8, speed: 72, radius: 22, when: 'day', drops: { daging: 2 }, fearsFire: false, ghost: false },
+  snake: { name: 'Ular Belang', glyph: '🐍', hp: 20, dmg: 6, speed: 92, radius: 16, when: 'any', drops: {}, fearsFire: false, ghost: false },
+  tiger: { name: 'Harimau', glyph: '🐅', hp: 60, dmg: 14, speed: 152, radius: 24, when: 'night', drops: {}, fearsFire: true, ghost: false },
+  spirit: { name: 'Penunggu Hutan', glyph: '👻', hp: 80, dmg: 18, speed: 112, radius: 22, when: 'night', drops: {}, fearsFire: false, ghost: true },
 };
 
-// Fixed hotbar order for the 8 inventory slots.
-export const HOTBAR = ['kayu', 'batu', 'buah', 'jamur', 'dagingPanggang', 'obatHerbal', 'perban', 'flask'];
+// ---- skor ----
+export function scoreTotal(g) {
+  const s = g.score;
+  const days = Math.min(g.sky.day, 4) - 1;
+  return s.gathered * 5 + s.crafted * 25 + s.built * 40 + s.kills * 30 + days * 100 + (g.screen === 'win' ? 500 : 0);
+}
+
+// ---- tuning pemain & dunia ----
+export const TUNE = {
+  walkSpeed: 205,
+  sprintSpeed: 305,
+  sprintStamina: 18, // per detik
+  staminaRegen: 12,
+  gatherRange: 105,
+  gatherTick: 0.45, // detik per pukulan kumpul
+  attackRange: 120,
+  spearRange: 175,
+  attackCd: 0.42,
+  fistDmg: 10,
+  axeDmg: 18,
+  spearDmg: 26,
+  hungerDrain: 100 / 240, // per detik
+  thirstDrain: 100 / 200,
+  warmthNightDrain: 100 / 180,
+  hpRegen: 1.5,
+  hpStarve: 3,
+  fireWarmRadius: 210,
+  fireLightRadius: 270,
+  fireFearRadius: 150,
+  foeAggro: 430,
+  foeNightAggro: 620,
+  spawnEvery: 7,
+};
