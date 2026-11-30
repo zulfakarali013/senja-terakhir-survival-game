@@ -86,6 +86,9 @@ export function stageShot(name, g) {
     spawnEnemy(g.enemies, 'spirit', 950, 1150);
     spawnEnemy(g.enemies, 'snake', 1440, 1200);
     updateEnemies(g.enemies, 1.2, g.player, g.world, g.dn.t);
+    // Satu harimau memburu dari luar layar (kiri) — memamerkan panah ancaman.
+    const lurker = spawnEnemy(g.enemies, 'tiger', 250, 960);
+    lurker.state = 'hunt';
     g.seenThreat = true;
     g.seenThreatName = 'Harimau';
     g.camera.x = 600; g.camera.y = 540;

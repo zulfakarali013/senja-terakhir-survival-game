@@ -49,6 +49,7 @@ function createGame(seed) {
     deathCause: '',
     seenThreat: false,
     seenThreatName: '',
+    nightToasted: { tiger: 0, spirit: 0 }, // hari terakhir toast per kemunculan pertama
     frozen: false,
     lastThreat: '',
     time: 0,
@@ -294,7 +295,19 @@ function update(g, dt) {
   g.nearFire = nearLitFire(g);
   updateDayNight(g.dn, dt);
   updateWorld(g.world, dt);
+  // Toast sekali per malam saat harimau / penunggu pertama muncul.
+  const nightCountBefore = { tiger: 0, spirit: 0 };
+  for (const e of g.enemies.list) {
+    if (!e.dead && (e.kind === 'tiger' || e.kind === 'spirit')) nightCountBefore[e.kind]++;
+  }
   updateSpawns(g.enemies, dt, g.dn.t, g.dn.day, p, WORLD.width, WORLD.height);
+  for (const kind of ['tiger', 'spirit']) {
+    const now = g.enemies.list.filter((e) => !e.dead && e.kind === kind).length;
+    if (now > nightCountBefore[kind] && g.nightToasted[kind] !== g.dn.day) {
+      g.nightToasted[kind] = g.dn.day;
+      g.toast(kind === 'tiger' ? '🐅 Harimau mengintai di kegelapan!' : '👻 Penunggu hutan mendekat!');
+    }
+  }
   updateEnemies(g.enemies, dt, p, g.world, g.dn.t);
   drainStats(p, dt, night, g.nearFire, g.dn.rain > 0.3);
   // Serangan musuh yang menempel.

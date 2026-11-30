@@ -47,6 +47,8 @@ export function render(ctx, g, nowMs) {
   drawWorld(ctx, g, nowMs);
   drawLighting(ctx, g, nowMs);
   drawHUD(ctx, g, nowMs);
+  // Panah ancaman di atas HUD supaya selalu terbaca.
+  drawThreatArrows(ctx, g, nowMs);
   if (g.screen === 'craft') drawCraftMenu(ctx, g);
   else if (g.screen === 'paused') drawPaused(ctx, g);
   else if (g.screen === 'win') drawWin(ctx, g);
@@ -259,11 +261,9 @@ function drawEnemy(ctx, g, e, t) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(def.glyph, 0, -2);
-  // Nama + HP saat terluka atau memburu.
-  if (e.hp < e.maxHp || e.state === 'hunt') {
-    text(ctx, def.name, 0, -def.radius - 16, 12, '#ffd9a0', 'center');
-    bar(ctx, -24, -def.radius - 10, 48, 5, e.hp / e.maxHp, '#d94f3d');
-  }
+  // Nama + HP selalu terlihat untuk semua musuh di layar.
+  text(ctx, def.name, 0, -def.radius - 16, 12, '#ffd9a0', 'center');
+  bar(ctx, -24, -def.radius - 10, 48, 5, e.hp / e.maxHp, '#d94f3d');
   ctx.restore();
 }
 
@@ -307,6 +307,46 @@ function drawFloats(ctx, g) {
     text(ctx, f.text, f.x, f.y, 16, f.color || '#ffe08a', 'center');
   }
   ctx.globalAlpha = 1;
+}
+
+// Panah merah di tepi layar untuk musuh yang sedang memburu tapi berada
+// di luar viewport — kamera menunjukkan bahaya sebelum bahaya tiba.
+// Musuh yang sudah terlihat di layar tidak digambar panahnya.
+function drawThreatArrows(ctx, g, nowMs) {
+  if (g.screen !== 'playing') return;
+  const cam = g.camera;
+  const m = 46; // jarak panah dari tepi layar
+  const pulse = 0.7 + 0.3 * Math.sin(nowMs / 180);
+  for (const e of g.enemies.list) {
+    if (e.dead || e.state !== 'hunt') continue;
+    const sx = e.x - cam.x;
+    const sy = e.y - cam.y;
+    if (sx >= 0 && sx <= VIEW.width && sy >= 0 && sy <= VIEW.height) continue;
+    const cx = clamp(sx, m, VIEW.width - m);
+    const cy = clamp(sy, m, VIEW.height - m);
+    const ang = Math.atan2(sy - cy, sx - cx);
+    const def = ENEMIES[e.kind];
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    // Segitiga panah mengarah ke posisi musuh.
+    ctx.translate(cx, cy);
+    ctx.rotate(ang);
+    ctx.fillStyle = '#e23b2e';
+    ctx.beginPath();
+    ctx.moveTo(19, 0);
+    ctx.lineTo(-13, -12);
+    ctx.lineTo(-13, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+    // Nama musuh digeser ke arah dalam layar dari panah.
+    const lx = cx - Math.cos(ang) * 34;
+    const ly = cy - Math.sin(ang) * 34;
+    text(ctx, `${def.glyph} ${def.name}`, lx, ly, 14, '#ff9a8a', 'center');
+  }
 }
 
 // ---------------- cahaya malam & cuaca ----------------
