@@ -41,14 +41,27 @@ export function stageShot(name, g) {
     p.x = CAMP.x;
     p.y = CAMP.y + 20;
     p.hasAxe = true;
+    // Momen aksi: statistik sudah terpakai (tidak 100 semua), pemain menghadap babi.
+    p.hp = 62;
+    p.hunger = 55;
+    p.thirst = 74;
+    p.stamina = 68;
+    p.warmth = 83;
+    p.dir = -1;
     placeCamp(g);
     fillPack(g);
     g.score.gathered = 6;
     g.score.crafted = 3;
     g.score.built = 4;
     g.score.kills = 1;
-    const boar = spawnFoe(g.foes, 'boar', CAMP.x - 180, CAMP.y - 80);
+    // Babi hutan DEKAT di samping api: baru kena satu ayunan kapak (30 - 18 = 12 HP).
+    const boar = spawnFoe(g.foes, 'boar', CAMP.x - 100, CAMP.y + 88);
     boar.state = 'wander';
+    boar.hp = 12;
+    g.floats.push({ text: '-18', x: boar.x + 6, y: boar.y - 56, life: 99, color: '#ffd166' });
+    // Harimau mendekat dari barat — jauh dari panel HUD, jelas terlihat.
+    const tiger = spawnFoe(g.foes, 'tiger', CAMP.x - 400, CAMP.y - 120);
+    tiger.state = 'hunt';
     const snake = spawnFoe(g.foes, 'snake', CAMP.x + 220, CAMP.y + 140);
     snake.state = 'wander';
     g.flags.seenThreat = true;
@@ -70,11 +83,12 @@ export function stageShot(name, g) {
     g.score.crafted = 3;
     g.score.built = 4;
     g.score.kills = 1;
-    const tiger = spawnFoe(g.foes, 'tiger', CAMP.x + 280, CAMP.y + 150);
+    // Ancaman digeser dekat ke tepi cahaya api (radius glow 270) agar terlihat jelas.
+    const tiger = spawnFoe(g.foes, 'tiger', CAMP.x + 185, CAMP.y + 105);
     tiger.state = 'hunt';
-    const spirit = spawnFoe(g.foes, 'spirit', CAMP.x - 220, CAMP.y + 220);
+    const spirit = spawnFoe(g.foes, 'spirit', CAMP.x - 175, CAMP.y + 155);
     spirit.state = 'hunt';
-    const snake = spawnFoe(g.foes, 'snake', CAMP.x + 230, CAMP.y + 280);
+    const snake = spawnFoe(g.foes, 'snake', CAMP.x + 205, CAMP.y + 235);
     snake.state = 'wander';
     // Satu harimau memburu dari luar layar kiri — memamerkan panah ancaman.
     const lurker = spawnFoe(g.foes, 'tiger', 250, 960);

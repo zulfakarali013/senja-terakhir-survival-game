@@ -70,8 +70,8 @@ export function drawScreen(ctx, g, which, nowMs) {
   }
 }
 
-function drawScoreCard(ctx, g, y0) {
-  panel(ctx, VIEW.width / 2 - 250, y0, 500, 240);
+function drawScoreCard(ctx, g, y0, alpha = 0.8) {
+  panel(ctx, VIEW.width / 2 - 250, y0, 500, 240, alpha);
   const rows = [
     ['Skor akhir', String(g.score.total)],
     ['Hari bertahan', `${Math.min(g.sky.day, 4)} / 4`],
@@ -85,6 +85,41 @@ function drawScoreCard(ctx, g, y0) {
     text(ctx, k, VIEW.width / 2 - 220, y, 17, '#f2ead8', 'left', 'normal');
     text(ctx, v, VIEW.width / 2 + 220, y, 17, '#ffd166', 'right');
   });
+}
+
+// Layar menang DI ATAS dunia: perkemahan tetap terlihat, fajar gradien senja,
+// matahari terbit gradien radial, kartu skor semi-transparan.
+export function drawWinOverlay(ctx, g, nowMs) {
+  // Cuci gradien senja di atas dunia yang sudah digambar.
+  const wash = ctx.createLinearGradient(0, 0, 0, VIEW.height);
+  wash.addColorStop(0, 'rgba(255,138,76,0.30)');
+  wash.addColorStop(0.45, 'rgba(255,180,110,0.10)');
+  wash.addColorStop(1, 'rgba(10,16,30,0.20)');
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+  // Matahari terbit: halo gradien + inti terang.
+  const sunX = VIEW.width - 230;
+  const sunY = 138;
+  const halo = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 165);
+  halo.addColorStop(0, 'rgba(255,205,130,0.75)');
+  halo.addColorStop(0.35, 'rgba(255,150,70,0.35)');
+  halo.addColorStop(1, 'rgba(255,150,70,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, 165, 0, Math.PI * 2);
+  ctx.fill();
+  const core = ctx.createRadialGradient(sunX - 10, sunY - 10, 4, sunX, sunY, 52);
+  core.addColorStop(0, '#ffe9bb');
+  core.addColorStop(0.7, '#ffb35c');
+  core.addColorStop(1, '#ff8a3d');
+  ctx.fillStyle = core;
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, 52, 0, Math.PI * 2);
+  ctx.fill();
+  text(ctx, '🌅 KAMU BERTAHAN!', VIEW.width / 2, 150, 54, '#8affc1', 'center');
+  text(ctx, 'Fajar hari ke-4 menyingsing. Hutan Kalimantan takluk di tanganmu.', VIEW.width / 2, 205, 20, '#fff6e0', 'center');
+  drawScoreCard(ctx, g, 260, 0.62);
+  text(ctx, 'Tekan R untuk bermain lagi', VIEW.width / 2, 560, 18, '#ffd166', 'center');
 }
 
 // Menu craft: 12 resep dalam grid 3×4, klik untuk membuat.

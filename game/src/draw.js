@@ -2,7 +2,7 @@
 import { VIEW, WORLD, RESOURCES, NODE_DEFS, BUILDINGS, FOES } from './config.js';
 import { phaseName } from './sky.js';
 import { visibleThreats } from './foes.js';
-import { drawScreen, drawCraftMenu } from './panels.js';
+import { drawScreen, drawCraftMenu, drawWinOverlay } from './panels.js';
 
 function text(ctx, s, x, y, size, color, align = 'left', weight = 'bold') {
   ctx.font = `${weight} ${size}px sans-serif`;
@@ -38,11 +38,16 @@ export function render(ctx, g, nowMs) {
   }
   drawWorld(ctx, g, nowMs);
   drawLighting(ctx, g, nowMs);
-  drawFloats(ctx, g);
-  if (g.screen === 'win' || g.screen === 'lose') {
-    drawScreen(ctx, g, g.screen, nowMs);
+  if (g.screen === 'win') {
+    drawWinOverlay(ctx, g, nowMs);
     return;
   }
+  if (g.screen === 'lose') {
+    drawScreen(ctx, g, 'lose', nowMs);
+    return;
+  }
+  drawNightHighlights(ctx, g, nowMs);
+  drawFloats(ctx, g);
   drawHUD(ctx, g, nowMs);
   drawThreatArrows(ctx, g, nowMs);
   if (g.screen === 'craft') drawCraftMenu(ctx, g);
@@ -381,6 +386,44 @@ function drawLighting(ctx, g, nowMs) {
   if (g.sky.rain > 0.15) {
     ctx.fillStyle = `rgba(120,150,200,${0.05 * g.sky.rain})`;
     ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+  }
+}
+
+// Sorotan malam: pemain & label ancaman digambar ulang DI ATAS lapisan gelap,
+// supaya karakter tidak tertelan cahaya api dan nama/bar HP musuh tetap terbaca.
+function drawNightHighlights(ctx, g, nowMs) {
+  const dark = Math.max(0, (1 - g.sky.light) * 0.82);
+  if (dark <= 0.05) return;
+  const cam = g.camera;
+  const p = g.player;
+  const sx = p.x - cam.x;
+  const sy = p.y - cam.y;
+  // Halo hangat di belakang pemain.
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const grad = ctx.createRadialGradient(sx, sy, 6, sx, sy, 64);
+  grad.addColorStop(0, 'rgba(255,190,90,0.4)');
+  grad.addColorStop(1, 'rgba(255,190,90,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(sx, sy, 64, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  // Pemain digambar ulang penuh di atas gelap + rim-light.
+  drawPlayer(ctx, g, nowMs);
+  ctx.strokeStyle = 'rgba(255,214,130,0.9)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(sx, sy - 2, 19, 0, Math.PI * 2);
+  ctx.stroke();
+  // Nama + bar HP ancaman digambar ulang agar terbaca.
+  for (const e of g.foes.list) {
+    if (e.dead) continue;
+    const ex = e.x - cam.x;
+    const ey = e.y - cam.y;
+    if (ex < -70 || ex > VIEW.width + 70 || ey < -70 || ey > VIEW.height + 70) continue;
+    text(ctx, e.def.name, ex, ey - e.def.radius - 16, 12, '#ffd9a0', 'center');
+    bar(ctx, ex - 24, ey - e.def.radius - 10, 48, 5, e.hp / e.maxHp, '#d94f3d');
   }
 }
 
