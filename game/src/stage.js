@@ -34,42 +34,46 @@ export function stageShot(name, g) {
     return;
   }
   if (name === 'cover') {
-    g.sky.day = 2;
+    // KLIMAKS PROGRES AKHIR (pola top 5): hari terakhir 3/3, perkemahan lengkap,
+    // pemain bertarung di tengah, dua ancaman besar mendekat dari dua sisi.
+    g.sky.day = 3;
     g.sky.t = 0.25;
     g.sky.phase = 'day';
     g.sky.light = 1;
     p.x = CAMP.x;
     p.y = CAMP.y + 20;
     p.hasAxe = true;
-    // Momen aksi: statistik sudah terpakai (tidak 100 semua), pemain menghadap babi.
-    p.hp = 62;
-    p.hunger = 55;
-    p.thirst = 74;
-    p.stamina = 68;
-    p.warmth = 83;
+    // HUD tertekan tapi bertahan: statistik jauh dari penuh, khas ujung permainan.
+    p.hp = 52;
+    p.hunger = 47;
+    p.thirst = 63;
+    p.stamina = 58;
+    p.warmth = 77;
     p.dir = -1;
     placeCamp(g);
     fillPack(g);
-    g.score.gathered = 6;
-    g.score.crafted = 3;
-    g.score.built = 4;
-    g.score.kills = 1;
+    g.score.gathered = 18;
+    g.score.crafted = 6;
+    g.score.built = 5;
+    g.score.kills = 3;
     // Babi hutan DEKAT di samping api: baru kena satu ayunan kapak (30 - 18 = 12 HP).
-    const boar = spawnFoe(g.foes, 'boar', CAMP.x - 100, CAMP.y + 88);
+    const boar = spawnFoe(g.foes, 'boar', CAMP.x - 100, CAMP.y + 112);
     boar.state = 'wander';
     boar.hp = 12;
     g.floats.push({ text: '-18', x: boar.x + 6, y: boar.y - 56, life: 99, color: '#ffd166' });
-    // Harimau mendekat dari barat — jauh dari panel HUD, jelas terlihat.
-    const tiger = spawnFoe(g.foes, 'tiger', CAMP.x - 400, CAMP.y - 120);
+    // Harimau memburu dari barat, Penunggu Hutan mendekat dari timur — dua sisi.
+    const tiger = spawnFoe(g.foes, 'tiger', CAMP.x - 380, CAMP.y - 40);
     tiger.state = 'hunt';
-    const snake = spawnFoe(g.foes, 'snake', CAMP.x + 220, CAMP.y + 140);
+    const spirit = spawnFoe(g.foes, 'spirit', CAMP.x + 300, CAMP.y + 30);
+    spirit.state = 'hunt';
+    const snake = spawnFoe(g.foes, 'snake', CAMP.x + 210, CAMP.y + 200);
     snake.state = 'wander';
     g.flags.seenThreat = true;
     g.flags.threatName = 'Babi Hutan';
     g.flags.seenNight = true;
     g.screen = 'playing';
   } else if (name === 'night') {
-    g.sky.day = 2;
+    g.sky.day = 3;
     g.sky.t = 0.75;
     g.sky.phase = 'night';
     g.sky.light = 0.16;
@@ -77,12 +81,18 @@ export function stageShot(name, g) {
     p.y = CAMP.y + 20;
     p.hasAxe = true;
     p.hasTorch = true;
+    // Konsisten dengan cover hari 3/3: skor & statistik malam terakhir.
+    p.hp = 74;
+    p.hunger = 63;
+    p.thirst = 70;
+    p.stamina = 66;
+    p.warmth = 88;
     placeCamp(g);
     fillPack(g);
-    g.score.gathered = 6;
-    g.score.crafted = 3;
-    g.score.built = 4;
-    g.score.kills = 1;
+    g.score.gathered = 18;
+    g.score.crafted = 6;
+    g.score.built = 5;
+    g.score.kills = 3;
     // Ancaman digeser dekat ke tepi cahaya api (radius glow 270) agar terlihat jelas.
     const tiger = spawnFoe(g.foes, 'tiger', CAMP.x + 185, CAMP.y + 105);
     tiger.state = 'hunt';

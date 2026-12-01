@@ -450,16 +450,23 @@ function drawHUD(ctx, g, nowMs) {
   text(ctx, dayLabel, VIEW.width / 2, 26, 17, '#ffd166', 'center');
   bar(ctx, VIEW.width / 2 - 145, 40, 290, 8, g.sky.t, '#ffd166');
   text(ctx, `SKOR ${g.score.total}`, VIEW.width / 2, 58, 12, '#e8e0cc', 'center');
-  // Panel self-check kanan atas.
+  // Panel self-check kanan atas + baris diagnosis situasional (gaya pemenang:
+  // "⚠ MASALAH → FIX: solusi"), dihitung live dari keadaan permainan.
   const checks = checklist(g);
   const done = checks.filter((c) => c.ok).length;
-  panel(ctx, VIEW.width - 268, 8, 260, 34 + checks.length * 22);
+  const diag = diagnosis(g);
+  const diagH = diag.length ? 10 + diag.length * 19 : 0;
+  panel(ctx, VIEW.width - 268, 8, 260, 34 + checks.length * 22 + diagH);
   text(ctx, `✓ CEK BERTAHAN ${done}/7`, VIEW.width - 138, 26, 15, done === 7 ? '#8affc1' : '#ffd166', 'center');
   checks.forEach((c, i) => {
     const y = 48 + i * 22;
     text(ctx, c.ok ? '✓' : '○', VIEW.width - 252, y, 13, c.ok ? '#8affc1' : '#9aa39a', 'left');
     text(ctx, c.label, VIEW.width - 234, y, 12, c.ok ? '#f2ead8' : '#b9c0b4', 'left');
     text(ctx, c.value, VIEW.width - 20, y, 11, '#c9d1d9', 'right');
+  });
+  diag.forEach((d, i) => {
+    const y = 56 + checks.length * 22 + i * 19;
+    text(ctx, d, VIEW.width - 252, y, 11, '#ffb3a0', 'left');
   });
   // Hotbar bawah.
   const slotW = 62;
@@ -497,6 +504,23 @@ function drawHUD(ctx, g, nowMs) {
     text(ctx, t.text, VIEW.width / 2, y, 14, '#ffe9a8', 'center');
     ctx.globalAlpha = 1;
   });
+}
+
+// Baris diagnosis situasional: hanya menyebut keadaan yang BENAR-BENAR ada
+// di layar saat ini (musuh yang sedang memburu, musuh terluka, stat kritis).
+const SHORT = { boar: 'BABI', tiger: 'HARIMAU', snake: 'ULAR', spirit: 'PENUNGGU' };
+export function diagnosis(g) {
+  const p = g.player;
+  const out = [];
+  const alive = g.foes.list.filter((e) => !e.dead);
+  const hunting = alive.filter((e) => e.state === 'hunt');
+  if (hunting.some((e) => e.kind === 'tiger')) out.push('⚠ HARIMAU MENDEKAT → FIX: api menyala');
+  if (hunting.some((e) => e.kind === 'spirit')) out.push('⚠ PENUNGGU MENDEKAT → FIX: cahaya api');
+  const hurt = alive.find((e) => e.hp < e.maxHp);
+  if (hurt) out.push(`⚠ ${SHORT[hurt.kind]} TERLUKA ${Math.ceil(hurt.hp)}/${hurt.maxHp} → FIX: serang lagi`);
+  if (p.hp < 60) out.push(`⚠ HP ${Math.round(p.hp)} MENIPIS → FIX: makan buah`);
+  if (p.hunger < 50) out.push('⚠ PERUT KOSONG → FIX: makan dari tas');
+  return out.slice(0, 3);
 }
 
 export function checklist(g) {
